@@ -12,7 +12,7 @@ export async function GET() {
       'SELECT id, name, price, image, category, description, in_stock FROM products_lab11 ORDER BY id ASC'
     );
     
-    const products = result.rows.map(row => ({
+        const products = result.rows.map((row: Record<string, unknown>) => ({
       ...row,
       price: Number(row.price),
       in_stock: row.in_stock === true
