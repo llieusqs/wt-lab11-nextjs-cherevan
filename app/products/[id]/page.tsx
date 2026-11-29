@@ -3,6 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pool } from 'pg';
 
+type Product = {
+  id: number;
+  name: string;
+  price: number;
+  image: string;
+  category: string;
+  description: string;
+  in_stock: boolean;
+};
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false }
@@ -11,7 +21,6 @@ const pool = new Pool({
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
   
-  // Ищем товар напрямую в БД по ID
   const result = await pool.query(
     'SELECT id, name, price, image, category, description, in_stock FROM products_lab11 WHERE id = $1',
     [resolvedParams.id]
@@ -21,12 +30,12 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     notFound();
   }
 
-  const row = result.rows[0];
+  // Приводим данные к типу Product
   const product = {
-    ...row,
-    price: Number(row.price),
-    in_stock: row.in_stock === true
-  };
+    ...result.rows[0],
+    price: Number(result.rows[0].price),
+    in_stock: result.rows[0].in_stock === true
+  } as Product;
 
   return (
     <main>
@@ -36,20 +45,20 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '40px', backgroundColor: 'white', padding: '40px', borderRadius: '24px', boxShadow: '0 10px 25px rgba(0,0,0,0.05)' }}>
         <div style={{ position: 'relative', width: '100%', maxWidth: '450px', height: '400px', borderRadius: '16px', overflow: 'hidden', flexShrink: 0 }}>
-          <Image src={product.image as string} alt={product.name as string} fill style={{ objectFit: 'cover' }} priority />
+          <Image src={product.image} alt={product.name} fill style={{ objectFit: 'cover' }} priority />
         </div>
         
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: 1, minWidth: '300px' }}>
           <span style={{ backgroundColor: '#e0e7ff', color: '#4f46e5', padding: '6px 16px', borderRadius: '20px', fontSize: '0.9rem', fontWeight: 'bold', width: 'fit-content', marginBottom: '15px' }}>
-            {product.category as string}
+            {product.category}
           </span>
           
-          <h1 style={{ fontSize: '2.5rem', marginBottom: '15px', color: '#111827' }}>{product.name as string}</h1>
+          <h1 style={{ fontSize: '2.5rem', marginBottom: '15px', color: '#111827' }}>{product.name}</h1>
           
-          <p style={{ fontSize: '1.1rem', color: '#6b7280', marginBottom: '30px', lineHeight: '1.8' }}>{product.description as string}</p>
+          <p style={{ fontSize: '1.1rem', color: '#6b7280', marginBottom: '30px', lineHeight: '1.8' }}>{product.description}</p>
           
           <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#4f46e5', marginBottom: '30px' }}>
-            {product.price as number} BYN
+            {product.price} BYN
           </div>
           
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
